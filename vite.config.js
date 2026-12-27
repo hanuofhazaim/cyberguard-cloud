@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/cyberguard-cloud/',
+  base: process.env.GITHUB_ACTIONS ? '/cyberguard-cloud/' : '/',
   server: {
     proxy: {
       '/api': {
