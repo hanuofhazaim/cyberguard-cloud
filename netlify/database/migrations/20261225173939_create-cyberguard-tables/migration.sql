@@ -41,7 +41,7 @@ CREATE INDEX IF NOT EXISTS idx_activity_logs_created_at
 ON activity_logs(created_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_users_email
-ON users(email);our migration SQL here
+ON users(email);
 --
 -- Example
 --   CREATE TABLE IF NOT EXISTS use--     id SERIAL PRIMA
