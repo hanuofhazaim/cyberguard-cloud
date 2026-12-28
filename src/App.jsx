@@ -22,7 +22,7 @@ const trafficData = [
   { day: "Sun", threats: 28, blocked: 25 }
 ];
 
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const API_BASE = "https://cyberguard-api-np3e.onrender.com";
 
 async function apiRequest(path, options = {}) {
   const token = localStorage.getItem("cg_token");
