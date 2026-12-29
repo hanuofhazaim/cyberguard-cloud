@@ -22,6 +22,7 @@ app.use(helmet());
 const allowedOrigins = [
   process.env.CLIENT_URL,
   "https://cyberguard-cloud-15605.web.app",
+  "https://cyberguardcloud.42web.io",
   "http://localhost:5173"
 ].filter(Boolean);
 
