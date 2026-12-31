@@ -23,6 +23,7 @@ const allowedOrigins = [
   process.env.CLIENT_URL,
   "https://cyberguard-cloud-15605.web.app",
   "https://cyberguardcloud.42web.io",
+  "https://hanuofhazaim.github.io",
   "http://localhost:5173"
 ].filter(Boolean);
 
@@ -489,6 +490,19 @@ app.get("/api/threat-intel", authenticateToken, async (req, res) => {
       message: "Unable to retrieve threat intelligence."
     });
   }
+});
+
+// Serve React frontend
+const path = require("path");
+
+app.use(express.static(path.join(__dirname, "../dist")));
+
+app.use((req, res, next) => {
+  if (req.path === "/api" || req.path.startsWith("/api/")) {
+    return next();
+  }
+
+  res.sendFile(path.join(__dirname, "../dist/index.html"));
 });
 
 // Not found

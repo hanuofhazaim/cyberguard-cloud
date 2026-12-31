@@ -1,4 +1,10 @@
 import { jsPDF } from "jspdf";
+import { db } from "./firebase";
+import {
+  doc,
+  setDoc,
+  serverTimestamp
+} from "firebase/firestore";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Shield, LayoutDashboard, AlertTriangle, Activity, Users, Settings,
@@ -22,8 +28,9 @@ const trafficData = [
   { day: "Sun", threats: 28, blocked: 25 }
 ];
 
-const API_BASE = "https://cyberguard-api-np3e.onrender.com";
 
+
+const API_BASE = "https://cyberguard-api-np3e.onrender.com";
 async function apiRequest(path, options = {}) {
   const token = localStorage.getItem("cg_token");
   const headers = { ...(options.headers || {}) };
@@ -91,7 +98,9 @@ const navItems = [
   { id: "User Management", icon: Users },
   { id: "Activity Logs", icon: Activity },
   { id: "My Profile", icon: UserCircle },
-  { id: "Settings", icon: Settings }
+  { id: "Settings", icon: Settings },
+{ id: "Firebase Database Test", icon: Database },
+{ id: "MySQL Database Test", icon: Database },
 ];
 
 function App() {
@@ -114,6 +123,82 @@ function App() {
   const [profileName, setProfileName] = useState("System Administrator");
   const [profileEmail, setProfileEmail] = useState("admin@cyberguard.local");
   const [darkMode, setDarkMode] = useState(true);
+  const [firebaseSaving, setFirebaseSaving] = useState(false);
+  const [mysqlSaving, setMysqlSaving] = useState(false);
+const [mysqlMessage, setMysqlMessage] = useState("");
+const [mysqlRecords, setMysqlRecords] = useState([]);
+const [firebaseMessage, setFirebaseMessage] = useState("");
+
+const saveFirebaseTest = async () => {
+  try {
+    setFirebaseSaving(true);
+    setFirebaseMessage("");
+
+    await setDoc(
+      doc(db, "test_records", "cyberguard-test-from-app-001"),
+      {
+        test_code: "CYBERGUARD-TEST-2026-7K9P",
+        source: "CyberGuard Cloud app",
+        createdAt: serverTimestamp()
+      }
+    );
+
+    setFirebaseMessage("Test record saved successfully to Firebase!");
+  } catch (error) {
+    console.error("Firebase error:", error);
+    setFirebaseMessage("Firebase error: " + error.message);
+  } finally {
+    setFirebaseSaving(false);
+  }
+};
+const loadMysqlRecords = async () => {
+  const response = await fetch(
+    "https://cyberguardcloud.42web.io/db-test.php"
+  );
+
+  const data = await response.json();
+
+  if (!data.success) {
+    throw new Error(data.message || "MySQL loading failed");
+  }
+
+  setMysqlRecords(data.records || []);
+};
+
+const saveMysqlTest = async () => {
+  try {
+    setMysqlSaving(true);
+    setMysqlMessage("");
+
+    const response = await fetch(
+      "https://cyberguardcloud.42web.io/db-test.php",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          student_name: "CyberGuard Student",
+          test_code: "CYBERGUARD-TEST-2026-7K9P"
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "MySQL save failed");
+    }
+
+    setMysqlRecords(data.records || []);
+    setMysqlMessage("Test record saved successfully to MySQL!");
+  } catch (error) {
+    console.error("MySQL error:", error);
+    setMysqlMessage("MySQL error: " + error.message);
+  } finally {
+    setMysqlSaving(false);
+  }
+};
 
   useEffect(() => {
     const token = localStorage.getItem("cg_token");
@@ -487,12 +572,87 @@ function App() {
           )}
 
           {page === "Settings" && (
+            
             <SettingsPage
               darkMode={darkMode}
               setDarkMode={setDarkMode}
               notify={notify}
             />
           )}
+          {page === "Firebase Database Test" && (
+  <div className="settings-page">
+    <h2>Firebase Database Connection</h2>
+    <p>
+      Test saving a record directly from CyberGuard Cloud to Firestore.
+    </p>
+
+    <div className="settings-card">
+      <p><strong>Test Code:</strong> CYBERGUARD-TEST-2026-7K9P</p>
+      <p><strong>Collection:</strong> test_records</p>
+      <p><strong>Document ID:</strong> cyberguard-test-from-app-001</p>
+
+      <button
+        className="primary-btn"
+        onClick={saveFirebaseTest}
+        disabled={firebaseSaving}
+      >
+        {firebaseSaving ? "Saving..." : "Save Test Record to Firebase"}
+      </button>
+
+      {firebaseMessage && (
+        <p role="status">{firebaseMessage}</p>
+      )}
+    </div>
+  </div>
+)}
+{page === "MySQL Database Test" && (
+  <div className="settings-page">
+    <h2>MySQL Database Connection</h2>
+
+    <p>
+      Test saving records directly from CyberGuard Cloud to InfinityFree MySQL.
+    </p>
+
+    <div className="settings-card">
+      <p><strong>Test Code:</strong> CYBERGUARD-TEST-2026-7K9P</p>
+      <p><strong>Database:</strong> InfinityFree MySQL</p>
+      <p><strong>Table:</strong> test_records</p>
+
+      <button
+        className="primary-btn"
+        onClick={saveMysqlTest}
+        disabled={mysqlSaving}
+      >
+        {mysqlSaving ? "Saving..." : "Save Test Record to MySQL"}
+      </button>
+
+      <button
+        className="primary-btn"
+        onClick={() => loadMysqlRecords().catch(error =>
+          setMysqlMessage("MySQL error: " + error.message)
+        )}
+      >
+        Refresh MySQL Records
+      </button>
+
+      {mysqlMessage && (
+        <p role="status">{mysqlMessage}</p>
+      )}
+
+      <h3>Saved MySQL Records</h3>
+
+      {mysqlRecords.map(record => (
+        <div key={record.id} className="settings-card">
+          <p><strong>ID:</strong> {record.id}</p>
+          <p><strong>Student:</strong> {record.student_name}</p>
+          <p><strong>Test Code:</strong> {record.test_code}</p>
+          <p><strong>Source:</strong> {record.source}</p>
+          <p><strong>Created:</strong> {record.created_at}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
         </div>
 
         <footer className="footer">
