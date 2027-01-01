@@ -418,8 +418,18 @@ const saveMysqlTest = async () => {
         <nav className="nav-list">
           {navItems
             .filter(item =>
-              (item.id !== "User Management" && item.id !== "Activity Logs") ||
-              currentUser?.role === "admin"
+              (
+                (item.id !== "User Management" && item.id !== "Activity Logs") ||
+                currentUser?.role === "admin"
+              ) &&
+              (
+                item.id !== "Firebase Database Test" ||
+                window.location.hostname === "cyberguard-cloud-15605.web.app"
+              ) &&
+              (
+                item.id !== "MySQL Database Test" ||
+                window.location.hostname === "cyberguardcloud.42web.io"
+              )
             )
             .map(item => {
               const Icon = item.icon;
